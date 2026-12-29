@@ -449,8 +449,6 @@ let time_without_resetting_random_seeds f =
 ;;
 
 let saved_caml_random_state = lazy (Stdlib.Random.State.make [| 100; 200; 300 |])
-let saved_base_random_state = lazy (Stdlib.Random.State.make [| 111; 222; 333 |])
-let deault_state = Random.get_state ()
 
 let time_and_reset_random_seeds f =
   let caml_random_state = Stdlib.Random.get_state () in
