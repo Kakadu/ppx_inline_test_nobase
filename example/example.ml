@@ -97,3 +97,26 @@ let%test_module _ =
     ;;
   end)
 ;;
+
+(* Regression test for https://github.com/Kakadu/ppx_inline_test_nobase/issues/3
+   (PR #4): [let%test] must seed [Stdlib.Random] with the upstream state
+   [| 100; 200; 300 |] and restore the caller's state afterwards. *)
+let%test_module "random seeding" =
+  (module struct
+    let () = Random.set_state (Random.State.make [| 42; 43; 44 |])
+
+    let%test "seeded with the upstream Stdlib.Random state" =
+      let expected = Random.State.make [| 100; 200; 300 |] in
+      Random.int 1_000_000 = Random.State.int expected 1_000_000
+      && Random.int 1_000_000 = Random.State.int expected 1_000_000
+    ;;
+
+    let after_test = Random.int 1_000_000
+
+    let%test "restores the caller's Random state" =
+      after_test = Random.State.int (Random.State.make [| 42; 43; 44 |]) 1_000_000
+      && Random.int 1_000_000
+         = Random.State.int (Random.State.make [| 100; 200; 300 |]) 1_000_000
+    ;;
+  end)
+;;
